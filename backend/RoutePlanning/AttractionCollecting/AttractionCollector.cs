@@ -94,8 +94,6 @@ namespace RoutePlanning.AttractionCollecting
                 nextLon = 0;
             }
 
-            double maxInterestRate = GetMaxInterestRate(_clusters);
-
             List<Pair<Cluster, double>> candidates = new List<Pair<Cluster, double>>();
 
             foreach (Cluster cluster in _clusters)
@@ -136,7 +134,7 @@ namespace RoutePlanning.AttractionCollecting
                     ? CalculateDistanceRateBetween(cluster, prevLat, prevLon, nextLat, nextLon)
                     : CalculateDistanceRate(cluster, prevLat, prevLon);
 
-                double mvr = CalculateMustVisitRate(cluster.InterestRate, maxInterestRate, distRate);
+                double mvr = CalculateMustVisitRate(cluster.InterestRate, distRate);
 
                 candidates.Add(new Pair<Cluster, double>(cluster, mvr));
             }
@@ -191,13 +189,9 @@ namespace RoutePlanning.AttractionCollecting
         /// Вычисляет mustVisitRate — итоговый рейтинг кластера как среднее геометрическое
         /// нормализованного коэффициента интереса и коэффициента близости.
         /// </summary>
-        private static double CalculateMustVisitRate(double interestRate, double maxInterestRate, double distanceRate)
+        private static double CalculateMustVisitRate(double interestRate, double distanceRate)
         {
-            double normalizedInterest = maxInterestRate > 0
-                ? interestRate / maxInterestRate
-                : 0;
-
-            return normalizedInterest * distanceRate;
+            return interestRate * distanceRate;
         }
 
         /// <summary>
@@ -207,15 +201,13 @@ namespace RoutePlanning.AttractionCollecting
         private static List<Cluster> SelectByRating(List<Cluster> allClusters, double startLat, double startLon,
             int minTime, int maxTime, int requiredGastro, int minTimeForCluster)
         {
-            double maxInterestRate = GetMaxInterestRate(allClusters);
-
             List<Pair<Cluster, double>> gastroClusters = new List<Pair<Cluster, double>>();
             List<Pair<Cluster, double>> otherClusters = new List<Pair<Cluster, double>>();
 
             for (int i = 0; i < allClusters.Count; i++)
             {
                 double distRate = CalculateDistanceRate(allClusters[i], startLat, startLon);
-                double mvr = CalculateMustVisitRate(allClusters[i].InterestRate, maxInterestRate, distRate);
+                double mvr = CalculateMustVisitRate(allClusters[i].InterestRate, distRate);
 
                 Pair<Cluster, double> entry = new(allClusters[i], mvr);
 

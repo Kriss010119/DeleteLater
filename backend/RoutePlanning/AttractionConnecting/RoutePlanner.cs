@@ -251,12 +251,12 @@ namespace RoutePlanning.AttractionConnecting
                 return true;
             }
 
-            bool hasTransferRoute = TryToFindTransferRoute(stationsForPoint1, stationsForPoint2, dist, filter, lat1, lon1, lat2, lon2, out var sect3);
-            if (hasTransferRoute && JudgeSection(sect3) == 1)
-            {
-                sect = sect3;
-                return true;
-            }
+            //bool hasTransferRoute = TryToFindTransferRoute(stationsForPoint1, stationsForPoint2, dist, filter, lat1, lon1, lat2, lon2, out var sect3);
+            //if (hasTransferRoute && JudgeSection(sect3) == 1)
+            //{
+            //    sect = sect3;
+            //    return true;
+            //}
 
             sect = null!;
             if (hasDirectRoute)
@@ -269,12 +269,12 @@ namespace RoutePlanning.AttractionConnecting
                 sect = sect2;
             }
 
-            if (hasTransferRoute && BetterTiming(sect3, sect))
-            {
-                sect = sect3;
-            }
+            //if (hasTransferRoute && BetterTiming(sect3, sect))
+            //{
+            //    sect = sect3;
+            //}
 
-            return hasDirectRoute || hasIntersectionRoute || hasTransferRoute;
+            return hasDirectRoute || hasIntersectionRoute; // || hasTransferRoute;
         }
 
         /// <summary>
