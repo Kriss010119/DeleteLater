@@ -1,0 +1,1 @@
+export { PlaceDetailsModal } from './PlaceDetailsModal';

@@ -1,0 +1,79 @@
+.notification {
+  position: fixed;
+  top: var(--spacing-5xl);
+  right: var(--spacing-5xl);
+  z-index: var(--z-index-toast);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xxl);
+  background: var(--bg-secondary);
+  border: var(--border-width-default) solid var(--tbank-yellow);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-md);
+  max-width: var(--notification-max-width);
+}
+
+.notification svg {
+  color: var(--tbank-yellow);
+  flex-shrink: 0;
+  margin-top: var(--spacing-xs);
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.text {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-main);
+  line-height: var(--line-height-tight);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-base);
+}
+
+.updateButton {
+  flex: 1;
+  padding: var(--spacing-base) var(--spacing-xl);
+  background: var(--tbank-yellow);
+  color: var(--text-black);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.updateButton:hover {
+  background: var(--tbank-yellow-dark);
+}
+
+.dismissButton {
+  padding: var(--spacing-base) var(--spacing-xl);
+  background: transparent;
+  color: var(--text-secondary);
+  border: var(--border-width-default) solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.dismissButton:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .notification {
+  background: var(--bg-secondary);
+  border-color: var(--tbank-yellow);
+}

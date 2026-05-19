@@ -1,0 +1,272 @@
+.formContainer {
+  width: 100%;
+  max-width: var(--breakpoint-tablet);
+  margin: 0 auto;
+  background: var(--bg-secondary);
+  border-radius: var(--modal-border-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 630px;
+  border: var(--border-width-focus) solid var(--tbank-yellow);
+  box-sizing: border-box;
+}
+
+.slidesArea {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-secondary);
+}
+
+.slidesTrack {
+  display: flex;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  height: 100%;
+}
+
+.slideWrapper {
+  flex-shrink: 0;
+  width: 100%;
+  overflow-y: auto;
+  padding: var(--spacing-7xl) var(--spacing-8xl);
+  box-sizing: border-box;
+}
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6xl);
+}
+
+.stepTitle {
+  font-size: var(--size-22);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-main);
+  letter-spacing: -0.3px;
+  margin: 0 0 var(--spacing-base) 0;
+  text-align: left;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-base);
+}
+
+.formGroup label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.input {
+  width: 100%;
+  padding: var(--size-md) var(--spacing-xxl);
+  background: var(--bg-main);
+  border: var(--border-width-default) solid var(--border-light);
+  border-radius: var(--radius-xl);
+  color: var(--text-main);
+  font-size: var(--size-lg);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--tbank-yellow);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--tbank-yellow);
+}
+
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-sm);
+}
+
+.chip {
+  padding: var(--spacing-lg) var(--spacing-xxxl);
+  background: var(--bg-main);
+  border: var(--border-width-default) solid var(--border-light);
+  border-radius: var(--badge-border-radius);
+  font-size: var(--size-base);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip:hover {
+  border-color: var(--tbank-yellow);
+  background: var(--yellow-soft);
+}
+
+.chip.selected {
+  background: var(--tbank-yellow);
+  border-color: var(--tbank-yellow);
+  color: var(--text-black);
+  font-weight: var(--font-weight-medium);
+}
+
+.multiselectGroup {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-sm);
+}
+
+.multiselectItem {
+  padding: var(--spacing-xl) var(--spacing-xxl);
+  background: var(--bg-main);
+  border: var(--border-width-default) solid var(--border-light);
+  border-radius: var(--radius-xl);
+  font-size: var(--size-base);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.multiselectItem:hover {
+  border-color: var(--tbank-yellow);
+  background: var(--yellow-soft);
+}
+
+.multiselectItem.selected {
+  background: var(--yellow-soft);
+  border-color: var(--tbank-yellow);
+  font-weight: var(--font-weight-medium);
+}
+
+.itemIcon {
+  display: none;
+}
+
+.helperNote {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-sm);
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
+.errorInfo {
+  font-size: var(--font-size-base);
+  margin: 0;
+  text-align: left;
+  color: var(--error-color);
+}
+
+.navFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xxl);
+  padding: var(--spacing-xxxl) var(--spacing-8xl);
+  background: var(--bg-main);
+  border: none;
+}
+
+.navBtn {
+  padding: var(--spacing-lg) var(--spacing-4xl);
+  background: transparent;
+  border: var(--border-width-default) solid var(--border-light);
+  border-radius: var(--radius-lg);
+  font-size: var(--size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  border-color: var(--tbank-yellow);
+  background: var(--yellow-soft);
+}
+
+.navBtnPrimary {
+  background: var(--text-black);
+  border-color: var(--text-black);
+  color: var(--text-main-dark);
+}
+
+.navBtnPrimary:hover:not(:disabled) {
+  background: #333;
+  border-color: #333;
+}
+
+.navBtn:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.stepIndicator {
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 0;
+  border: none;
+  font-weight: var(--font-weight-normal);
+}
+
+@media (max-width: 768px) {
+  .formContainer {
+    max-width: 100%;
+    margin: 0;
+    width: 100%;
+  }
+
+  .slideWrapper {
+    padding: var(--spacing-xxxl) var(--spacing-xxxl);
+  }
+
+  .stepTitle {
+    font-size: var(--size-xxl);
+  }
+
+  .multiselectGroup {
+    grid-template-columns: 1fr;
+  }
+
+  .chip,
+  .multiselectItem {
+    padding: var(--spacing-lg) var(--spacing-xxl);
+    font-size: var(--font-size-md);
+  }
+
+  .navFooter {
+    padding: var(--spacing-xxl) var(--spacing-xxxl);
+  }
+
+  .navBtn {
+    padding: var(--spacing-base) var(--spacing-xxxl);
+    font-size: var(--font-size-md);
+  }
+
+  .input {
+    font-size: var(--font-size-md);
+  }
+}
+
+:root[data-theme='dark'] .formContainer {
+  background: var(--bg-main);
+}
+
+:root[data-theme='dark'] .navBtnPrimary {
+  background: var(--tbank-yellow);
+  border-color: var(--tbank-yellow);
+  color: var(--text-black);
+}
+
+:root[data-theme='dark'] .navBtnPrimary:hover {
+  background: var(--tbank-yellow-dark);
+}
