@@ -16,7 +16,7 @@ namespace RoutePlanning.AttractionCollecting
         private const double MinTimeFactor = 0.6;
         private const double MaxTimeFactor = 0.8;
         private const int LongRouteDurationThreshold = 300;
-        private const double DistanceNormalizationMeters = 2000.0;
+        private const double DistanceNormalizationMeters = 1500.0;
         private const int ReplacementCandidatesCount = 5;
         private const int MaxGastroClusters = 2;
 
