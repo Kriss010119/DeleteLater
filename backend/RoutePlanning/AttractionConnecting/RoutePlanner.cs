@@ -71,7 +71,7 @@ namespace RoutePlanning.AttractionConnecting
             for (int i = 0; i < visitPoints.Length; i++)
             {
                 double lat1, lon1;
-                double searchRad1 = 600, searchRad2 = 600;
+                double searchRad1 = 500, searchRad2 = 500;
                 if (confirmed.Count == 0)
                 {
                     lat1 = rootLat;
@@ -139,7 +139,7 @@ namespace RoutePlanning.AttractionConnecting
                 double lat1 = lastConfirmed.Latitude;
                 double lon1 = lastConfirmed.Longitude;
                 double dist = SpatialMath.Distance(lat1, lon1, rootLat, rootLon);
-                double searchRad = 600;
+                double searchRad = 500;
 
                 if (lastConfirmed != null && lastConfirmed.Category == AttractionCategories.ParksAndGardens)
                 {
@@ -159,8 +159,8 @@ namespace RoutePlanning.AttractionConnecting
                 foreach (Cluster replacement in replacements)
                 {
                     IAttraction repMain = GetMainAttraction(replacement);
-                    double searchRadRep = 600;
-                    double searchRadPrev = 600;
+                    double searchRadRep = 500;
+                    double searchRadPrev = 500;
 
                     if (repMain != null && repMain.Category == AttractionCategories.ParksAndGardens)
                     {
@@ -223,7 +223,7 @@ namespace RoutePlanning.AttractionConnecting
         /// </summary>
         private bool TryToFindRouteBetweenPoints(double lat1, double lon1, double lat2, double lon2, double dist, TransportFilter filter, out Section sect, double searchRadFor1 = 600, double searchRadFor2 = 600)
         {
-            if (dist <= 700)
+            if (dist <= 800)
             {
                 sect = new Section([], [], (int)(dist / 66), 0, false);
                 return true;
@@ -251,12 +251,12 @@ namespace RoutePlanning.AttractionConnecting
                 return true;
             }
 
-            //bool hasTransferRoute = TryToFindTransferRoute(stationsForPoint1, stationsForPoint2, dist, filter, lat1, lon1, lat2, lon2, out var sect3);
-            //if (hasTransferRoute && JudgeSection(sect3) == 1)
-            //{
-            //    sect = sect3;
-            //    return true;
-            //}
+            bool hasTransferRoute = TryToFindTransferRoute(stationsForPoint1, stationsForPoint2, dist, filter, lat1, lon1, lat2, lon2, out var sect3);
+            if (hasTransferRoute && JudgeSection(sect3) == 1)
+            {
+                sect = sect3;
+                return true;
+            }
 
             sect = null!;
             if (hasDirectRoute)
@@ -269,19 +269,14 @@ namespace RoutePlanning.AttractionConnecting
                 sect = sect2;
             }
 
-            //if (hasTransferRoute && BetterTiming(sect3, sect))
-            //{
-            //    sect = sect3;
-            //}
+            if (hasTransferRoute && BetterTiming(sect3, sect))
+            {
+                sect = sect3;
+            }
 
-            return hasDirectRoute || hasIntersectionRoute; // || hasTransferRoute;
+            return hasDirectRoute || hasIntersectionRoute || hasTransferRoute;
         }
 
-        /// <summary>
-        /// Проверяет два условия:
-        /// 1. остановка у цели ближе к цели чем текущее местоположение (startLat, startLon).
-        /// 2. остановка у цели ближе к цели чем остановка у старта.
-        /// </summary>
         private static bool IsValidStopPair(double stopALat, double stopALon, double stopBLat, double stopBLon,
             double targetLat, double targetLon, double startLat, double startLon)
         {
@@ -295,6 +290,7 @@ namespace RoutePlanning.AttractionConnecting
 
         /// <summary>
         /// Ищет прямой маршрут (без пересадок) между наборами станций у двух точек.
+        /// Перебирает все пары наземных остановок и станций метро, выбирает вариант с минимальным временем.
         /// </summary>
         private bool TryToFindDirectRoute(Pair<IStation[], MetroStation[]> st1, Pair<IStation[], MetroStation[]> st2, double startLat, double startLon, double targetLat, double targetLon, out Section sect)
         {
@@ -385,41 +381,6 @@ namespace RoutePlanning.AttractionConnecting
             sect = null!;
             double bestWalkDistance = double.MaxValue;
 
-            if (CTF.HasMetroSystem)
-            {
-                foreach (MetroStation ms1 in st1.Second)
-                {
-                    foreach (MetroStation ms2 in st2.Second)
-                    {
-                        if (!IsValidStopPair(ms1.Latitude, ms1.Longitude, ms2.Latitude, ms2.Longitude, targetLat, targetLon, startLat, startLon))
-                        {
-                            continue;
-                        }
-
-                        Section? candidate = TryBuildMetroSection(ms1, ms2);
-
-                        if (candidate != null)
-                        {
-                            switch (JudgeSection(candidate))
-                            {
-                                case -1: continue;
-                                case 1: sect = candidate; return true;
-                                case 0: break;
-                            }
-
-                            double walkDist = SpatialMath.Distance(startLat, startLon, ms1.Latitude, ms1.Longitude)
-                                            + SpatialMath.Distance(ms2.Latitude, ms2.Longitude, targetLat, targetLon);
-
-                            if (BetterTiming(candidate, sect, walkDist, bestWalkDistance))
-                            {
-                                bestWalkDistance = walkDist;
-                                sect = candidate;
-                            }
-                        }
-                    }
-                }
-            }
-
             foreach (IStation stop1 in st1.First)
             {
                 foreach (IStation stop2 in st2.First)
@@ -470,23 +431,39 @@ namespace RoutePlanning.AttractionConnecting
             sect = null!;
             double bestWalkDistance = double.MaxValue;
 
-            if (!CTF.HasMetroSystem)
+            if (CTF.HasMetroSystem)
             {
-                return sect != null;
-            }
+                MetroStation[] metroNearStartWide = CTF.GetClosestMetroStations(startLat, startLon, 5, 6000);
+                MetroStation[] metroNearTargetWide = CTF.GetClosestMetroStations(targetLat, targetLon, 5, 6000);
 
-            foreach (IStation surfaceStop1 in st1.First)
-            {
-                MetroStation[] metroNearSurfaceRoutes = GetMetroStationsNearRoutes(surfaceStop1, false);
-
-                foreach (MetroStation metroEntry in metroNearSurfaceRoutes)
+                foreach (MetroStation metroEntry in metroNearStartWide)
                 {
                     foreach (MetroStation metroExit in st2.Second)
                     {
-                        Section? candidate = TryBuildSurfaceThenMetro(surfaceStop1, metroEntry, metroExit);
+                        Section? metroSection = TryBuildMetroSection(metroEntry, metroExit);
 
-                        if (candidate != null)
+                        if (metroSection == null)
                         {
+                            continue;
+                        }
+
+                        foreach (IStation surfaceStop in st1.First)
+                        {
+                            Gap<IStation>? surfaceGap = BuildSurfaceGapToMetro(surfaceStop, metroEntry);
+
+                            if (surfaceGap == null)
+                            {
+                                continue;
+                            }
+
+                            TransportType surfaceType = GetStationType(surfaceStop);
+                            int surfaceTime = (int)((surfaceGap.NodesVisited.Length + 1) * GetMinutesPerStop(surfaceType))
+                                + GetTransferMinutes(surfaceType);
+                            int totalTime = surfaceTime + MetroTransferMinutes + metroSection.EstimatedTimeInMinutes;
+                            int totalTransfers = 1 + metroSection.NumberOfTransfers;
+
+                            Section candidate = new Section([surfaceGap], metroSection.MetroGaps, totalTime, totalTransfers, false);
+
                             switch (JudgeSection(candidate))
                             {
                                 case -1: continue;
@@ -494,7 +471,7 @@ namespace RoutePlanning.AttractionConnecting
                                 case 0: break;
                             }
 
-                            double walkDist = SpatialMath.Distance(startLat, startLon, surfaceStop1.Latitude, surfaceStop1.Longitude)
+                            double walkDist = SpatialMath.Distance(startLat, startLon, surfaceStop.Latitude, surfaceStop.Longitude)
                                             + SpatialMath.Distance(metroExit.Latitude, metroExit.Longitude, targetLat, targetLon);
 
                             if (BetterTiming(candidate, sect, walkDist, bestWalkDistance))
@@ -505,20 +482,35 @@ namespace RoutePlanning.AttractionConnecting
                         }
                     }
                 }
-            }
 
-            foreach (MetroStation metroEntry in st1.Second)
-            {
-                foreach (IStation surfaceStop2 in st2.First)
+                foreach (MetroStation metroEntry in st1.Second)
                 {
-                    MetroStation[] metroNearSurfaceRoutes = GetMetroStationsNearRoutes(surfaceStop2, true);
-
-                    foreach (MetroStation metroExit in metroNearSurfaceRoutes)
+                    foreach (MetroStation metroExit in metroNearTargetWide)
                     {
-                        Section? candidate = TryBuildMetroThenSurface(metroEntry, metroExit, surfaceStop2);
+                        Section? metroSection = TryBuildMetroSection(metroEntry, metroExit);
 
-                        if (candidate != null)
+                        if (metroSection == null)
                         {
+                            continue;
+                        }
+
+                        foreach (IStation surfaceStop in st2.First)
+                        {
+                            Gap<IStation>? surfaceGap = BuildSurfaceGapFromMetro(metroExit, surfaceStop);
+
+                            if (surfaceGap == null)
+                            {
+                                continue;
+                            }
+
+                            TransportType surfaceType = GetStationType(surfaceStop);
+                            int surfaceTime = (int)((surfaceGap.NodesVisited.Length + 1) * GetMinutesPerStop(surfaceType))
+                                + GetTransferMinutes(surfaceType);
+                            int totalTime = metroSection.EstimatedTimeInMinutes + GetTransferMinutes(surfaceType) + surfaceTime;
+                            int totalTransfers = metroSection.NumberOfTransfers + 1;
+
+                            Section candidate = new Section([surfaceGap], metroSection.MetroGaps, totalTime, totalTransfers, true);
+
                             switch (JudgeSection(candidate))
                             {
                                 case -1: continue;
@@ -527,7 +519,7 @@ namespace RoutePlanning.AttractionConnecting
                             }
 
                             double walkDist = SpatialMath.Distance(startLat, startLon, metroEntry.Latitude, metroEntry.Longitude)
-                                            + SpatialMath.Distance(surfaceStop2.Latitude, surfaceStop2.Longitude, targetLat, targetLon);
+                                            + SpatialMath.Distance(surfaceStop.Latitude, surfaceStop.Longitude, targetLat, targetLon);
 
                             if (BetterTiming(candidate, sect, walkDist, bestWalkDistance))
                             {
@@ -762,6 +754,10 @@ namespace RoutePlanning.AttractionConnecting
             return bestSection;
         }
 
+        /// <summary>
+        /// Строит оптимальный маршрут метро между двумя станциями, используя алгоритм Дейкстры
+        /// из MetroManager. Поддерживает произвольное количество пересадок и кольцевые линии.
+        /// </summary>
         private Section? TryBuildMetroSection(MetroStation ms1, MetroStation ms2)
         {
             if (!CTF.HasMetroSystem)
@@ -793,76 +789,12 @@ namespace RoutePlanning.AttractionConnecting
                     seg.Route.RouteNumber ?? ""
                 );
 
-                // Время проезда: количество перегонов × время на перегон + время посадки
                 totalTime += (int)(seg.StopCount * MetroMinutesPerStop) + MetroTransferMinutes;
             }
 
-            // Время на пересадки между сегментами (между линиями)
             totalTime += pathResult.TransferCount * MetroTransferMinutes;
 
             return new Section([], gaps, totalTime, pathResult.TransferCount, true);
-        }
-
-        /// <summary>
-        /// Строит маршрут: наземный транспорт до станции метро, затем метро до точки назначения.
-        /// </summary>
-        private Section? TryBuildSurfaceThenMetro(IStation surfaceStop, MetroStation metroEntry, MetroStation metroExit)
-        {
-            Gap<IStation>? surfaceGap = BuildSurfaceGapToMetro(surfaceStop, metroEntry);
-
-            Section? metroSection = TryBuildMetroSection(metroEntry, metroExit);
-
-            if (metroSection == null)
-            {
-                return null;
-            }
-
-            if (surfaceGap != null)
-            {
-                TransportType surfaceType = GetStationType(surfaceStop);
-                int surfaceTime = (int)((surfaceGap.NodesVisited.Length + 1) * GetMinutesPerStop(surfaceType))
-                    + GetTransferMinutes(GetStationType(surfaceStop));
-                int transferTime = MetroTransferMinutes;
-                int totalTime = surfaceTime + transferTime + metroSection.EstimatedTimeInMinutes;
-                int totalTransfers = 1 + metroSection.NumberOfTransfers;
-
-                return new Section([surfaceGap], metroSection.MetroGaps, totalTime, totalTransfers, false);
-            }
-            else
-            {
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// Строит маршрут: метро, затем наземный транспорт от станции метро до точки назначения.
-        /// </summary>
-        private Section? TryBuildMetroThenSurface(MetroStation metroEntry, MetroStation metroExit, IStation surfaceStop)
-        {
-            Section? metroSection = TryBuildMetroSection(metroEntry, metroExit);
-
-            if (metroSection == null)
-            {
-                return null;
-            }
-
-            Gap<IStation>? surfaceGap = BuildSurfaceGapFromMetro(metroExit, surfaceStop);
-
-            if (surfaceGap != null)
-            {
-                TransportType surfaceType = GetStationType(surfaceStop);
-                int surfaceTime = (int)((surfaceGap.NodesVisited.Length + 1) * GetMinutesPerStop(surfaceType))
-                    + GetTransferMinutes(GetStationType(surfaceStop));
-                int transferTime = GetTransferMinutes(surfaceType);
-                int totalTime = metroSection.EstimatedTimeInMinutes + transferTime + surfaceTime;
-                int totalTransfers = metroSection.NumberOfTransfers + 1;
-
-                return new Section([surfaceGap], metroSection.MetroGaps, totalTime, totalTransfers, true);
-            }
-            else
-            {
-                return null;
-            }
         }
 
         /// <summary>
@@ -990,11 +922,11 @@ namespace RoutePlanning.AttractionConnecting
             double dist = SpatialMath.Distance(lat1, lon1, lat2, lon2);
             double averageSpeed = dist / section.EstimatedTimeInMinutes;
 
-            if (averageSpeed < 170)
+            if (averageSpeed < 145)
             {
                 return -1;
             }
-            if (averageSpeed >= 260)
+            if (averageSpeed >= 230)
             {
                 return 1;
             }
@@ -1110,37 +1042,6 @@ namespace RoutePlanning.AttractionConnecting
             }
 
             return [];
-        }
-
-        private MetroStation[] GetMetroStationsNearRoutes(IStation stop, bool earlier)
-        {
-            HashSet<MetroStation> hs = [];
-            TransportType type = GetStationType(stop);
-
-            foreach (RouteInfo ri in stop.Routes)
-            {
-                IRoute? route = GetSurfaceRoute(ri.RouteID, type);
-                if (route != null)
-                {
-                    int start = earlier ? 0 : ri.Order;
-                    int end = earlier ? ri.Order : route.Stops.Count;
-
-                    for (int i = start; i < end; i++)
-                    {
-                        MetroStation[] arr = CTF.GetClosestMetroStations(route.Stops[i], 3, 400);
-                        foreach (MetroStation st2 in arr)
-                        {
-                            _ = hs.Add(st2);
-                        }
-                    }
-                }
-            }
-
-            MetroStation[] ans = [.. hs];
-            Array.Sort(ans, (el1, el2) => SpatialMath.Distance(el1.Latitude, el1.Longitude, stop.Latitude, stop.Longitude).
-                CompareTo(SpatialMath.Distance(el2.Latitude, el2.Longitude, stop.Latitude, stop.Longitude)));
-
-            return ans;
         }
 
         /// <summary>
